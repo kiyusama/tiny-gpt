@@ -1,34 +1,41 @@
 [project]
 name = "tiny-gpt"
-version = "0.1.0"
+version = "0.13.0"
 description = "Add your description here"
 readme = "README.md"
-authors = [
-    { name = "kiyusama", email = "kiyusama328@gmail.com" }
-]
-requires-python = ">=3.11"
+requires-python = ">=3.14"
 dependencies = [
-    "torch>=2.13.0",
+    "tensorboard>=2.20.0",
+    "torch>=2.11.0",
+    "tqdm>=4.67.3",
 ]
-
-[project.scripts]
-tiny-gpt = "tiny_gpt:main"
-
-[build-system]
-requires = ["uv_build>=0.12.6,<0.13.0"]
-build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "mypy>=2.3.1",
-    "poethepoet>=0.48.0",
-    "pre-commit>=4.6.2",
-    "ruff>=0.16.4",
+    "mypy>=1.20.2",
+    "poethepoet>=0.44.0",
+    "pre-commit>=4.6.0",
+    "ruff>=0.15.11",
 ]
 
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [tool.poe.tasks]
-run = "python -m tiny_gpt.main"
+train = "python -m tiny_gpt.train"
+watch = "python -m tiny_gpt.watch"
+tb = "tensorboard --logdir logs"
 lint = "ruff check . --fix"
 format = "ruff format ."
 typecheck = "mypy ."
 check-all = ["lint", "format", "typecheck"]
+
+[tool.ruff]
+line-length = 119
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4"]
+
+[tool.mypy]
+ignore_missing_imports = true

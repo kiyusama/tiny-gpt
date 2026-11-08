@@ -1,23 +1,27 @@
 {
-  "name": "pytorch-cuda-uv",
+  "name": "PyTorch GPU",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."
   },
-  "runArgs": [
-    "--gpus=all",
-    "--shm-size=8g"
-  ],
-  "mounts": [
-    "source=${localEnv:HOME}/.cache/uv,target=/home/ubuntu/.cache/uv,type=bind"
-  ],
-  "postCreateCommand": "uv sync && uv run pre-commit install",
   "customizations": {
     "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "zsh"
+      },
       "extensions": [
         "ms-python.python",
-        "charliermarsh.ruff"
+        "charliermarsh.ruff",
+        "ms-python.mypy-type-checker"
       ]
     }
-  }
+  },
+  "runArgs": [
+    "--gpus",
+    "all",
+    "--shm-size",
+    "8gb"
+  ],
+  "remoteUser": "ubuntu",
+  "postCreateCommand": "sudo chown -R ubuntu:ubuntu /workspaces && uv sync && uv run pre-commit install"
 }
