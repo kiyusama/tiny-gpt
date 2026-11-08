@@ -2,7 +2,7 @@ import random
 
 import torch
 
-from tiny_gpt.model import context_length
+from tiny_gpt import config
 
 
 # 文字を数値に、数値を文字に変換する
@@ -37,9 +37,9 @@ def get_batch(data, batch_size, device):
     input_list = []
     target_list = []
     for _ in range(batch_size):
-        i = random.randint(0, len(data) - context_length - 1)
-        input_list.append(data[i : i + context_length])
-        target_list.append(data[i + 1 : i + context_length + 1])
+        i = random.randint(0, len(data) - config.CONTEXT_LENGTH - 1)
+        input_list.append(data[i : i + config.CONTEXT_LENGTH])
+        target_list.append(data[i + 1 : i + config.CONTEXT_LENGTH + 1])
     inputs = torch.stack(input_list)
     targets = torch.stack(target_list)
     return inputs.to(device), targets.to(device)

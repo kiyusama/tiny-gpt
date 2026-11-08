@@ -2,20 +2,16 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-context_length = 128  # コンテキスト長
-n_embd = 128  # 埋め込み次元
-n_head = 4  # ヘッド数
-n_layer = 4  # Block数
-dropout = 0.1
+from tiny_gpt import config
 
 
 class Attention(nn.Module):
     def __init__(self):
         super().__init__()
-        self.mha = nn.MultiheadAttention(n_embd, n_head, dropout=dropout, batch_first=True)
-        mask = torch.triu(torch.ones(context_length, context_length, dtype=torch.bool), diagonal=1)
+        self.mha = nn.MultiheadAttention(config.N_EMBD, config.N_HEAD, dropout=config.DROPOUT, batch_first=True)
+        mask = torch.triu(torch.ones(config.CONTEXT_LENGTH, config.CONTEXT_LENGTH, dtype=torch.bool), diagonal=1)
         self.register_buffer("mask", mask)
-        self.dropout = nn.Dropout(dropout)
+        self.dropout = nn.Dropout(config.DROPOUT)
 
     def forward(self, x):
         T = x.shape[1]
@@ -32,10 +28,10 @@ class Attention(nn.Module):
 class MLP(nn.Module):
     def __init__(self):
         super().__init__()
-        self.fc = nn.Linear(n_embd, 4 * n_embd)
+        self.fc = nn.Linear(config.N_EMBD, 4 * config.N_EMBD)
         self.gelu = nn.GELU()
-        self.proj = nn.Linear(4 * n_embd, n_embd)
-        self.dropout = nn.Dropout(dropout)
+        self.proj = nn.Linear(4 * config.N_EMBD, config.N_EMBD)
+        self.dropout = nn.Dropout(config.DROPOUT)
 
     def forward(self, x):
         x = self.fc(x)
@@ -48,9 +44,9 @@ class MLP(nn.Module):
 class GPTBlock(nn.Module):
     def __init__(self):
         super().__init__()
-        self.norm1 = nn.LayerNorm(n_embd)
+        self.norm1 = nn.LayerNorm(config.N_EMBD)
         self.attn = Attention()
-        self.norm2 = nn.LayerNorm(n_embd)
+        self.norm2 = nn.LayerNorm(config.N_EMBD)
         self.mlp = MLP()
 
     def forward(self, x):
@@ -62,11 +58,11 @@ class GPTBlock(nn.Module):
 class GPT(nn.Module):
     def __init__(self, vocab_size):
         super().__init__()
-        self.token_embedding = nn.Embedding(vocab_size, n_embd)
-        self.position_embedding = nn.Embedding(context_length, n_embd)
-        self.blocks = nn.ModuleList([GPTBlock() for _ in range(n_layer)])
-        self.norm = nn.LayerNorm(n_embd)
-        self.head = nn.Linear(n_embd, vocab_size)
+        self.token_embedding = nn.Embedding(vocab_size, config.N_EMBD)
+        self.position_embedding = nn.Embedding(config.CONTEXT_LENGTH, config.N_EMBD)
+        self.blocks = nn.ModuleList([GPTBlock() for _ in range(config.N_LAYER)])
+        self.norm = nn.LayerNorm(config.N_EMBD)
+        self.head = nn.Linear(config.N_EMBD, vocab_size)
 
     def forward(self, tokens):
         seq_length = tokens.shape[1]
@@ -82,7 +78,7 @@ class GPT(nn.Module):
     @torch.no_grad()
     def generate(self, tokens, max_new_tokens):
         for _ in range(max_new_tokens):
-            context = tokens[:, -context_length:]
+            context = tokens[:, -config.CONTEXT_LENGTH :]
 
             logits = self(context)
             logits = logits[:, -1, :]
