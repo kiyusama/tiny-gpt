@@ -16,14 +16,17 @@ def train():
 
     data, tokenizer = load_data(config.DATA_PATH)
     model = GPT(len(tokenizer.chars)).to(config.DEVICE)
+    model.compile()
     optimizer = torch.optim.AdamW(model.parameters(), lr=config.LR)
 
     # 進捗バー
     pbar = tqdm(range(config.NUM_STEPS))
     for _ in pbar:
         inputs, targets = get_batch(data, config.BATCH_SIZE, config.DEVICE)
-        logits = model(inputs)
-        loss = F.cross_entropy(logits.view(-1, logits.size(-1)), targets.view(-1))
+
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            logits = model(inputs)
+            loss = F.cross_entropy(logits.view(-1, logits.size(-1)), targets.view(-1))
 
         optimizer.zero_grad()
         loss.backward()
