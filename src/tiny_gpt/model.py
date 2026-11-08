@@ -56,3 +56,24 @@ class GPTBlock(nn.Module):
         x = x + self.attn(self.norm1(x))
         x = x + self.mlp(self.norm2(x))
         return x
+
+
+class GPT(nn.Module):
+    def __init__(self, vocab_size):
+        super().__init__()
+        self.token_embedding = nn.Embedding(vocab_size, n_embd)
+        self.position_embedding = nn.Embedding(context_length, n_embd)
+        self.blocks = nn.ModuleList([GPTBlock() for _ in range(n_layer)])
+        self.norm = nn.LayerNorm(n_embd)
+        self.head = nn.Linear(n_embd, vocab_size)
+
+    def forward(self, tokens):
+        seq_length = tokens.shape[1]
+        positions = torch.arange(seq_length, device=tokens.device)
+
+        x = self.token_embedding(tokens) + self.position_embedding(positions)
+        for block in self.blocks:
+            x = block(x)
+        x = self.norm(x)
+        logits = self.head(x)
+        return logits

@@ -24,7 +24,7 @@ build-backend = "hatchling.build"
 
 [tool.poe.tasks]
 train = "python -m tiny_gpt.train"
-watch = "python -m tiny_gpt.watch"
+watch = "python -m tiny_gpt.eval"
 tb = "tensorboard --logdir logs"
 lint = "ruff check . --fix"
 format = "ruff format ."
