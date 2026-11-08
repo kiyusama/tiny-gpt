@@ -3,6 +3,7 @@ from pathlib import Path
 
 import torch
 import torch.nn.functional as F
+from tqdm import tqdm
 
 from tiny_gpt.data import get_batch, load_data
 from tiny_gpt.model import GPT
@@ -24,7 +25,9 @@ def train():
     model = GPT(len(tokenizer.chars)).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr)
 
-    for _ in range(num_steps):
+    # 進捗バー
+    pbar = tqdm(range(num_steps))
+    for _ in pbar:
         inputs, targets = get_batch(data, batch_size, device)
         logits = model(inputs)
         loss = F.cross_entropy(logits.view(-1, logits.size(-1)), targets.view(-1))
@@ -32,6 +35,8 @@ def train():
         optimizer.zero_grad()
         loss.backward()
         optimizer.step()
+
+        pbar.set_postfix(loss=f"{loss.item():.4f}")
 
     torch.save({"model": model.state_dict(), "chars": tokenizer.chars}, save_dir / "ckpt.pt")
 
