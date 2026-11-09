@@ -14,10 +14,10 @@ DATA_PATH = "dataset/input.txt"
 MODEL_DIR = Path("runs")
 BATCH_SIZE = 32
 LR = 3e-4
-NUM_STEPS = 10000
+NUM_STEPS = 30000
 
 # 推論
-PROMPT = "こんにちは\n"
+PROMPT = "\n"
 MAX_NEW_TOKENS = 500
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
